@@ -73,6 +73,10 @@ commit the analysis repo after each verified workstream.
 | `plan-adversarial-review` | Three-round second-session plan review: premise verification against disk, design-gap catalog, fix-propagation checks, reconciled sign-off |
 | `spec-gap-invest` | Target-spec extraction → validator-first gap register → deterministic investment model (block-bootstrap, panel-admitted effect sizes, PLACEHOLDER discipline) |
 | `product-rank` | Product decomposition with deterministic time-to-first-dollar, verified competitive scans, and anchored composite ranking |
+| `security-triage` | Day-1 defensive sweep: secrets, RLS/policy lint, auth-surface inventory, CI hygiene, dependency posture — scale-pinned findings |
+| `schema-drift-audit` | Phantom table/function references, dead schema, generated-types drift, migration sprawl stats |
+| `cost-forensics` | Delta-based storage/cost attribution: bounded-ingest measurements → unit economics → sensitivity-ranged projections |
+| `delta-rebaseline` | Retainer mode: snapshot spine+velocity on a cadence, report honest deltas (matched-age caveats, config-digest discipline) |
 
 ## engagement.toml
 

@@ -1,0 +1,40 @@
+# measurements.toml — bounded-ingest delta measurements for cost_model.py.
+# SYNTHETIC EXAMPLE — copy next to your engagement.toml, replace every number
+# with your own measured values, and keep the raw snapshot outputs (timestamp,
+# query, verbatim output) in your analysis repo as the audit appendix.
+#
+# Every entry follows the delta protocol (references/method.md, step 3):
+#   snapshot size -> ONE controlled ingest of a known unit count -> snapshot.
+# Collect the sizes with the read-only queries in
+# references/measurement-snippets.md. Never fill this file from absolute
+# sizes on a live system — deltas only.
+
+[knobs]
+retention_versions = 3         # versions kept per object (bucket/versioning policy)
+replication_factor = 2         # independent storage copies (replicas, cross-region)
+growth_rate_per_period = 0.08  # compounding growth per period (e.g. per month)
+periods = 12                   # projection horizon, in periods
+
+# One [[sources]] entry per storage source you measured. `units_ingested` is
+# the number of business units (orders, events, assets, ...) pushed through
+# the NORMAL write path between the two snapshots.
+
+[[sources]]
+source = "acme-orders-db"      # Postgres: pg_total_relation_size roll-up
+before_bytes = 52428800        # snapshot BEFORE the bounded ingest
+after_bytes = 52954112         # snapshot AFTER — must exceed before_bytes
+units_ingested = 1000          # inserted 1000 synthetic orders
+
+[sources.dimensions]           # cardinalities to extrapolate to (the product
+tenants = 400                  # of these × bytes/unit is the projection)
+orders_per_tenant_per_period = 250
+
+[[sources]]
+source = "acme-assets-bucket"  # object storage: bucket size before/after
+before_bytes = 1073741824
+after_bytes = 1078984704
+units_ingested = 50            # uploaded 50 representative assets
+
+[sources.dimensions]
+tenants = 400
+assets_per_tenant = 120
