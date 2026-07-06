@@ -1,6 +1,6 @@
 {
   "name": "fractional-cto",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Engagement-analysis skills for fractional CTOs / technical cofounders: day-1 startup recon, git forensics with a canonical commit spine, a durable-delivery velocity baseline, gated multi-session orchestration templates, and adversarial plan review. Config-driven, deterministic, stdlib-only tools.",
   "author": {
     "name": "grandcamel",

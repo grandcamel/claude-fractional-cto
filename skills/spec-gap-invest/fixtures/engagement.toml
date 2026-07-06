@@ -1,0 +1,14 @@
+# Synthetic engagement config used ONLY by the gap_register_check.py
+# self-test. The repo paths point at the tiny synthetic file trees under
+# fixtures/repos/ so evidence on-disk checks are exercised hermetically.
+
+client = "acme"
+seed = 20260101
+
+[[repos]]
+name = "acme-app"
+path = "repos/acme-app"
+
+[[repos]]
+name = "acme-worker"
+path = "repos/acme-worker"

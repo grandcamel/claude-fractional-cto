@@ -71,6 +71,8 @@ commit the analysis repo after each verified workstream.
 | `velocity-baseline` | Durable Delivery Rate / churn-waste from blame-at-HEAD survival, effort calibration with holdout widening, DDR dashboard with mandatory honesty caveats |
 | `engagement-orchestration` | Handoff-package templates (HANDOFF, file-contract, schemas, RUN-LOG, workflow skeleton) for gated multi-session pipelines, with scaffold + lint tools |
 | `plan-adversarial-review` | Three-round second-session plan review: premise verification against disk, design-gap catalog, fix-propagation checks, reconciled sign-off |
+| `spec-gap-invest` | Target-spec extraction → validator-first gap register → deterministic investment model (block-bootstrap, panel-admitted effect sizes, PLACEHOLDER discipline) |
+| `product-rank` | Product decomposition with deterministic time-to-first-dollar, verified competitive scans, and anchored composite ranking |
 
 ## engagement.toml
 

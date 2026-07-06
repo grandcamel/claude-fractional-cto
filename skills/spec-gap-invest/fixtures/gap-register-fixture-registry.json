@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "components": [
+    {"id": "L1-ADP-01", "name": "Source adapters", "layer": 1, "platform": "core-api", "variant": "both", "status": "specced"},
+    {"id": "L1-SCH-01", "name": "Schema-violation plant (bad status enum)", "layer": 1, "platform": "core-api", "variant": "both", "status": "specced"},
+    {"id": "L2-CYC-01", "name": "Cycle plant A", "layer": 2, "platform": "core-api", "variant": "both", "status": "specced"},
+    {"id": "L2-CYC-02", "name": "Cycle plant B", "layer": 2, "platform": "core-api", "variant": "both", "status": "specced"},
+    {"id": "L2-QUE-01", "name": "Job-queue fabric", "layer": 2, "platform": "core-api", "variant": "both", "status": "specced"},
+    {"id": "L3-EFF-01", "name": "Effort plant (p90 < p50)", "layer": 3, "platform": "operator-app", "variant": "both", "status": "specced"},
+    {"id": "L3-GRA-01", "name": "Unified entity graph", "layer": 3, "platform": "operator-app", "variant": "both", "status": "specced"},
+    {"id": "L4-BND-01", "name": "Band-guard plant (estimated row, blank scope_class)", "layer": 4, "platform": "foundation", "variant": "both", "status": "specced"},
+    {"id": "L4-DUP-01", "name": "Duplicate-coverage plant", "layer": 4, "platform": "foundation", "variant": "both", "status": "specced"},
+    {"id": "L5-ESC-01", "name": "Escaping plant (stray ';' entry)", "layer": 5, "platform": "core-api", "variant": "A", "status": "specced"},
+    {"id": "L5-MIS-01", "name": "Missing-coverage plant (no register row)", "layer": 5, "platform": "operator-app", "variant": "both", "status": "specced"},
+    {"id": "L6-EVD-01", "name": "Evidence-path plant (file not on disk)", "layer": 6, "platform": "operator-app", "variant": "B", "status": "specced"},
+    {"id": "L7-DES-01", "name": "Descoped foundation item", "layer": 7, "platform": "foundation", "variant": "both", "status": "descoped", "descope_rationale": "fixture descoped row"},
+    {"id": "L7-MAT-01", "name": "Maturity-range plant (item 25)", "layer": 7, "platform": "foundation", "variant": "both", "status": "specced"}
+  ]
+}

@@ -1,0 +1,16 @@
+gap_id	component_id	layer	platform	variant	status	spec_ref	evidence	evidence_note	scope_class	effort_wk_p50	effort_wk_p90	basis	deps	maturity_items	phase_hint	commercial_weight
+GAP-L1-ADP-01	L1-ADP-01	1	core-api	both	met	sections/S1-ingestion.md#source-adapters	acme-worker:src/pipeline/ingest.ts	Source adapters already ship in the worker pipeline.	M					3	p1	4
+GAP-L2-QUE-01	L2-QUE-01	2	core-api	both	partial	sections/S1-ingestion.md#job-queue	acme-app:src/scheduler/queue.ts	Queue exists but retry policy is absent.	M	3	6	analog:queue-fabric@0.5x		3	p1	4
+GAP-L3-GRA-01	L3-GRA-01	3	operator-app	both	absent	sections/S2-entity-graph.md#unified-graph	absent:entity graph probabilistic household linkage	No cross-source probabilistic linkage anywhere.	XL	8	16	analog:queue-fabric@2x	GAP-L2-QUE-01	10	p2	5
+GAP-L7-DES-01	L7-DES-01	7	foundation	both	descoped	sections/S4-foundation.md#descoped		Descoped at target scale; fixture clean descoped row.	S						p3	1
+GAP-L1-SCH-01	L1-SCH-01	1	core-api	both	brokenstatus	sections/S1-ingestion.md#schema-plant	absent:schema violation plant	Planted violation: status enum invalid.	S	1	2			1	p1	2
+GAP-L5-FKX-99	L5-FKX-99	5	core-api	both	absent	sections/S3-scoring.md#fk-plant	absent:fk plant scoring api	Planted violation: component_id not in registry.	S	2	4			5	p2	3
+GAP-L4-DUP-01	L4-DUP-01	4	foundation	both	met	sections/S1-ingestion.md#dup-plant	acme-app:src/scheduler/queue.ts	Planted violation: first of two rows for same component.	S					8	p2	2
+GAP-L4-DUP-01	L4-DUP-01	4	foundation	both	met	sections/S1-ingestion.md#dup-plant	acme-app:src/scheduler/queue.ts	Planted violation: duplicate coverage row.	S					8	p2	2
+GAP-L6-EVD-01	L6-EVD-01	6	operator-app	B	partial	sections/S3-execution.md#evidence-plant	acme-app:src/missing/nowhere.ts	Planted violation: evidence path missing on disk.	M	2	4			5	p1	5
+GAP-L5-ESC-01	L5-ESC-01	5	core-api	A	absent	sections/S3-scoring.md#escaping-plant	absent:billing plans;metering tiers	Planted violation: second entry lost its absent prefix to a stray semicolon.	L	4	8			2	p2	5
+GAP-L2-CYC-01	L2-CYC-01	2	core-api	both	partial	sections/S1-ingestion.md#cycle-plant-a	acme-app:src/scheduler/queue.ts	Planted violation: half of a deps cycle.	S	2	4		GAP-L2-CYC-02	3	p1	3
+GAP-L2-CYC-02	L2-CYC-02	2	core-api	both	partial	sections/S1-ingestion.md#cycle-plant-b	acme-app:src/scheduler/queue.ts	Planted violation: other half of the deps cycle.	S	2	4		GAP-L2-CYC-01	3	p1	3
+GAP-L3-EFF-01	L3-EFF-01	3	operator-app	both	partial	sections/S2-entity-graph.md#effort-plant	acme-worker:src/pipeline/ingest.ts	Planted violation: p90 below p50.	M	4	2			10	p2	3
+GAP-L7-MAT-01	L7-MAT-01	7	foundation	both	partial	sections/S4-foundation.md#maturity-plant	acme-app:src/billing/invoice.ts	Planted violation: maturity item 25 out of range.	S	1	2			3,25	p3	2
+GAP-L4-BND-01	L4-BND-01	4	foundation	both	partial	sections/S1-ingestion.md#band-plant	acme-app:src/billing/invoice.ts	Planted violation: estimated row with blank scope_class.		2	4			8	p2	2
