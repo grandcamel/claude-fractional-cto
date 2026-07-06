@@ -1,0 +1,50 @@
+# Per-engagement config — copy to the root of your analysis repo as
+# `engagement.toml` and edit. Every fractional-cto tool reads this file
+# (nearest one walking upward from cwd, or --config PATH).
+
+client = "acme"          # short client slug; used in report headers
+seed = 20260101          # RNG seed for any stochastic engine — pin it once
+
+# One entry per product repo under analysis. Paths are relative to this
+# file's directory (the analysis repo root) unless absolute. The clones
+# themselves should be gitignored by the analysis repo.
+[[repos]]
+name = "acme-app"
+path = "acme-app"
+remote = "acme/acme-app"          # owner/repo on the hosting service
+default_branch = "main"
+# color = "#58a6ff"               # optional dashboard override
+
+[[repos]]
+name = "acme-worker"
+path = "acme-worker"
+remote = "acme/acme-worker"
+
+# Canonical commit-spine methodology. Lock these on day 1, write them into
+# your RECONCILIATION.md, and never publish counts computed any other way.
+[canonical]
+no_merges = true                  # count origin/<default_branch> --no-merges
+date_field = "author"             # bucket by author date (ISO weeks)
+placeholder_cutoff = "2020-01-01" # exclude scaffolding commits stamped before
+                                  # this date (bootstrap tools fake old dates)
+
+# Churn / durable-delivery accounting: which files are machine output.
+# Generated files are excluded from source-line metrics so durable output
+# isn't inflated by lockfiles and codegen.
+[churn]
+# Which file extensions count as "source" for line-survival metrics.
+# Omit to use the broad default; pin an explicit list when you publish a
+# baseline so later re-runs stay methodology-identical.
+# source_extensions = [".ts", ".tsx", ".sql", ".css", ".md"]
+generated_globs = [
+  "**/*.lock", "**/*.lockb", "**/*.snap",
+  "**/package-lock.json", "**/yarn.lock", "**/pnpm-lock.yaml",
+  "**/bun.lock", "**/bun.lockb", "**/components.json",
+  "**/integrations/supabase/types.ts",
+  "**/vendor/**",
+]
+
+# Where analysis artifacts live inside the analysis repo.
+[dirs]
+tools = "docs/tools"
+orchestration = "docs/orchestration"

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "refuted-claims-registry.schema.json",
+  "title": "Refuted / admitted claims registry",
+  "description": "Registry of forecast-relevant claims and their verification status. The registry INSTANCE is engagement content: it lives in the private engagement overlay and must never be committed to a public repository. Only claims with status 'admitted' may be quoted client-facing, and only with their effect_interval and votes. Claims with status 'refuted' or 'placeholder' must not be cited (methodology mandatory caveat (c)).",
+  "type": "object",
+  "required": ["claims"],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "claims": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/claim" }
+    }
+  },
+  "$defs": {
+    "claim": {
+      "type": "object",
+      "required": ["claim", "source_chain", "status", "votes", "verified_where"],
+      "additionalProperties": false,
+      "properties": {
+        "claim": {
+          "type": "string",
+          "description": "The claim, stated as a falsifiable sentence."
+        },
+        "source_chain": {
+          "type": "array",
+          "description": "Provenance chain from primary source outward (citation, secondary report, blog...). First element is the most primary source found.",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "status": {
+          "enum": ["admitted", "refuted", "placeholder"],
+          "description": "admitted = passed a dedicated verification pass and may be cited; refuted = failed verification, never cite; placeholder = not yet verified, never cite."
+        },
+        "votes": {
+          "type": "object",
+          "description": "Verification votes from the adversarial review pass.",
+          "required": ["for", "against", "abstain"],
+          "additionalProperties": false,
+          "properties": {
+            "for": { "type": "integer", "minimum": 0 },
+            "against": { "type": "integer", "minimum": 0 },
+            "abstain": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "verified_where": {
+          "type": "string",
+          "description": "Where the verification happened (doc/section/commit of the verification pass), so the decision is auditable."
+        },
+        "effect_interval": {
+          "type": "object",
+          "description": "Admitted effect size as an interval, never a point estimate. Required in practice for status=admitted claims used in forecasts.",
+          "required": ["low", "high", "unit"],
+          "additionalProperties": false,
+          "properties": {
+            "low": { "type": "number" },
+            "high": { "type": "number" },
+            "unit": { "type": "string" }
+          }
+        },
+        "notes": {
+          "type": "string",
+          "description": "Free-form context: why refuted, replication status, applicability limits."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>__CLIENT__ — Git Activity Dashboard</title>
+<script>__CHARTJS__</script>
+<style>
+  :root{--bg:#0d1117;--panel:#161b22;--border:#30363d;--fg:#e6edf3;--mut:#8b949e;
+        --net:#bc8cff;--pos:#3fb950;--neg:#f85149;--acc:#58a6ff;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{padding:28px 32px 12px}
+  h1{margin:0 0 4px;font-size:22px;letter-spacing:.2px}
+  .sub{color:var(--mut);font-size:13px}
+  .wrap{padding:8px 32px 48px;max-width:1240px;margin:0 auto}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:18px 0 26px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+  .card .k{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .card .v{font-size:26px;font-weight:650;margin-top:4px}
+  .card .v small{font-size:13px;color:var(--mut);font-weight:400}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:22px}
+  .panel h2{margin:0 0 2px;font-size:15px}
+  .panel p.note{margin:0 0 14px;color:var(--mut);font-size:12.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:880px){.grid2{grid-template-columns:1fr}}
+  canvas{max-width:100%}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--border)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--mut);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:7px;vertical-align:middle}
+  .pos{color:var(--pos)} .neg{color:var(--neg)}
+  footer{color:var(--mut);font-size:12px;padding:0 32px 30px;max-width:1240px;margin:0 auto}
+  .toggle{display:inline-flex;gap:6px;margin-bottom:12px}
+  .toggle button{background:var(--bg);color:var(--fg);border:1px solid var(--border);
+        padding:5px 12px;border-radius:7px;cursor:pointer;font-size:12.5px}
+  .toggle button.on{border-color:var(--acc);color:var(--acc)}
+  /* fixed-height relative wrappers prevent the Chart.js resize-growth loop —
+     never let a responsive canvas size its own parent */
+  .chartbox{position:relative;width:100%}
+  .h-daily{height:300px} .h-cum{height:260px} .h-hod{height:240px} .h-hodrepo{height:300px}
+  /* day-of-week x hour heatmap */
+  .heat{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:10px}
+  .heat .hh{color:var(--mut);text-align:center;padding-bottom:3px}
+  .heat .dl{color:var(--mut);padding-right:8px;text-align:right;align-self:center}
+  .heat .cell{aspect-ratio:1;border-radius:2px;min-height:13px;cursor:default}
+  .heatlegend{display:flex;align-items:center;gap:5px;color:var(--mut);font-size:11px;margin-top:12px}
+  .heatlegend .sw{width:14px;height:14px;border-radius:2px;display:inline-block}
+</style>
+</head>
+<body>
+<header>
+  <h1>__CLIENT__ — Git Activity Dashboard</h1>
+  <div class="sub">__NREPOS__ repositories · __METHOD__ · __TZNAME__ &amp; UTC</div>
+</header>
+<div class="wrap">
+  <div class="cards" id="cards"></div>
+
+  <div class="panel">
+    <h2>Per-repository totals</h2>
+    <p class="note">Commits and line churn under the canonical methodology (placeholder-dated
+       scaffolding excluded). Net = insertions − deletions.</p>
+    <table id="repoTable"></table>
+  </div>
+
+  <div class="panel">
+    <h2>Daily activity</h2>
+    <p class="note">Commits per day, stacked by repository (__TZNAME__). __SPAN__.</p>
+    <div class="chartbox h-daily"><canvas id="dailyChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Cumulative net lines of code</h2>
+    <p class="note">Running sum of (insertions − deletions) across all repos over time.</p>
+    <div class="chartbox h-cum"><canvas id="cumChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Hour-of-day distribution</h2>
+    <p class="note">When work happens, by hour. UTC on the left; the engagement's local zone
+       (__TZNAME__) on the right often reveals the true human rhythm when the two differ.</p>
+    <div class="toggle" id="hodToggle">
+      <button data-m="c" class="on">Commits</button>
+      <button data-m="ch">Line churn</button>
+    </div>
+    <div class="grid2">
+      <div class="chartbox h-hod"><canvas id="hodUtc"></canvas></div>
+      <div class="chartbox h-hod"><canvas id="hodLoc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Day-of-week × hour heatmap</h2>
+    <p class="note">Commit density by weekday and hour of day. Brighter = more commits.
+       Look for the evening/weekend blocks that reveal a team's real working rhythm.</p>
+    <div class="toggle" id="heatToggle">
+      <button data-z="loc" class="on">__TZNAME__</button>
+      <button data-z="utc">UTC</button>
+    </div>
+    <div id="heat" class="heat"></div>
+    <div class="heatlegend" id="heatLegend"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Line churn per day</h2>
+    <p class="note">Insertions (green, up) vs deletions (red, down) per day (__TZNAME__).
+       Big symmetric bars = refactors/rewrites; tall green with little red = additive bursts.</p>
+    <div class="chartbox h-daily"><canvas id="churnChart"></canvas></div>
+  </div>
+
+  <div class="panel">
+    <h2>Hour-of-day by repository</h2>
+    <p class="note">Commits per hour, grouped by repo. When one repo dominates volume,
+       switch to a log scale to compare the smaller repos' daily shape.</p>
+    <div class="toggle" id="hodRepoZone">
+      <button data-z="loc" class="on">__TZNAME__</button>
+      <button data-z="utc">UTC</button>
+    </div>
+    <div class="toggle" id="hodRepoScale" style="margin-left:8px">
+      <button data-s="linear" class="on">Linear</button>
+      <button data-s="logarithmic">Log</button>
+    </div>
+    <div class="chartbox h-hodrepo"><canvas id="hodRepoChart"></canvas></div>
+  </div>
+</div>
+<footer>Generated __GENERATED__ by <code>gen_dashboard.py</code> from the canonical spine
+  <code>commit_stats.tsv</code> (<code>git log --numstat</code>, __METHOD__,
+  placeholder-dated scaffolding commits excluded — see <code>RECONCILIATION.md</code>
+  for the old→new number audit).</footer>
+
+<script>
+const DATA = __DATA__;
+const HEAT = __HEAT__;
+const EXTRA = __EXTRA__;
+const REPOCOL = __REPOCOL__;
+const TZ = '__TZNAME__';
+const C={net:'#bc8cff',utc:'#58a6ff',loc:'#3fb950',ins:'#3fb950',del:'#f85149',grid:'#21262d',mut:'#8b949e'};
+const fmt=n=>n.toLocaleString();
+const zlabel=z=>z==='loc'?TZ:'UTC';
+Chart.defaults.color=C.mut; Chart.defaults.borderColor=C.grid; Chart.defaults.font.family='inherit';
+
+// cards
+const T=DATA.totals;
+const cards=[
+  ['Total commits',fmt(T.commits)],
+  ['Lines added','<span class="pos">+'+fmt(T.ins)+'</span>'],
+  ['Lines removed','<span class="neg">−'+fmt(T.dels)+'</span>'],
+  ['Net LOC','<span class="'+(T.ins-T.dels>=0?'pos':'neg')+'">'+(T.ins-T.dels>=0?'+':'')+fmt(T.ins-T.dels)+'</span>'],
+  ['Active days',fmt(DATA.daily.days.filter((d,i)=>DATA.repos.some(r=>DATA.daily.by_repo[r][i]>0)).length)],
+];
+document.getElementById('cards').innerHTML=cards.map(c=>
+  '<div class="card"><div class="k">'+c[0]+'</div><div class="v">'+c[1]+'</div></div>').join('');
+
+// repo table
+const pr=DATA.per_repo;
+let rows='<tr><th>Repository</th><th>Commits</th><th>+Lines</th><th>−Lines</th><th>Net</th><th>Span</th></tr>';
+DATA.repos.forEach(r=>{const x=pr[r];
+  rows+='<tr><td><span class="dot" style="background:'+REPOCOL[r]+'"></span>'+r+'</td>'+
+    '<td>'+fmt(x.commits)+'</td><td class="pos">+'+fmt(x.ins)+'</td>'+
+    '<td class="neg">−'+fmt(x.dels)+'</td><td class="'+(x.net>=0?'pos':'neg')+'">'+(x.net>=0?'+':'')+fmt(x.net)+'</td>'+
+    '<td>'+x.first+' → '+x.last+'</td></tr>';});
+document.getElementById('repoTable').innerHTML=rows;
+
+// daily stacked
+new Chart(document.getElementById('dailyChart'),{
+  type:'bar',
+  data:{labels:DATA.daily.days,
+    datasets:DATA.repos.map(r=>({label:r,data:DATA.daily.by_repo[r],
+      backgroundColor:REPOCOL[r],borderWidth:0,barPercentage:1,categoryPercentage:1}))},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,
+    scales:{x:{stacked:true,ticks:{maxTicksLimit:14,maxRotation:0},grid:{display:false}},
+            y:{stacked:true,title:{display:true,text:'commits / day'}}},
+    plugins:{legend:{position:'top'},tooltip:{mode:'index',intersect:false}}}});
+
+// cumulative
+new Chart(document.getElementById('cumChart'),{
+  type:'line',
+  data:{labels:DATA.daily.days,datasets:[{label:'Cumulative net LOC',data:DATA.daily.cum,
+    borderColor:C.net,backgroundColor:'rgba(188,140,255,.15)',fill:true,tension:.25,
+    pointRadius:0,borderWidth:2}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,
+    scales:{x:{ticks:{maxTicksLimit:14,maxRotation:0},grid:{display:false}},
+            y:{ticks:{callback:v=>Math.abs(v)>=1000?(v/1000)+'k':v}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'Net LOC: '+fmt(c.raw)}}}}});
+
+// hour of day (two charts, toggle metric)
+const H=DATA.hod;
+function mkHod(cid,label,color,key){
+  return new Chart(document.getElementById(cid),{
+    type:'bar',
+    data:{labels:H.hours.map(h=>String(h).padStart(2,'0')),
+      datasets:[{label:label,data:H[key],backgroundColor:color,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      scales:{x:{grid:{display:false},title:{display:true,text:label+' — hour'}},y:{beginAtZero:true}},
+      plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>fmt(c.raw)}}}}});
+}
+let chU=mkHod('hodUtc','UTC',C.utc,'utc_c');
+let chL=mkHod('hodLoc',TZ,C.loc,'loc_c');
+document.querySelectorAll('#hodToggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#hodToggle button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const m=b.dataset.m;
+  chU.data.datasets[0].data=H['utc_'+m]; chU.update();
+  chL.data.datasets[0].data=H['loc_'+m]; chL.update();
+});
+
+// day-of-week x hour heatmap (CSS color grid)
+function heatColor(v,max){
+  if(v===0||max===0) return '#161b22';
+  const t=Math.pow(v/max,0.6);            // gamma so low counts stay visible
+  return 'rgba(63,185,80,'+(0.10+0.90*t).toFixed(3)+')';
+}
+function renderHeat(zone){
+  const m=HEAT[zone], max=zone==='loc'?HEAT.locmax:HEAT.utcmax;
+  let html='<div></div>';
+  HEAT.hours.forEach(h=>html+='<div class="hh">'+String(h).padStart(2,'0')+'</div>');
+  HEAT.days.forEach((d,di)=>{
+    html+='<div class="dl">'+d+'</div>';
+    HEAT.hours.forEach(h=>{const v=m[di][h];
+      html+='<div class="cell" title="'+d+' '+String(h).padStart(2,'0')+':00 '+zlabel(zone)+' — '+v+' commits" style="background:'+heatColor(v,max)+'"></div>';});
+  });
+  document.getElementById('heat').innerHTML=html;
+  const steps=[0,.2,.4,.6,.8,1];
+  document.getElementById('heatLegend').innerHTML='less '+
+    steps.map(s=>'<span class="sw" style="background:'+heatColor(s*max,max)+'"></span>').join('')+
+    ' more <span style="margin-left:12px">peak '+max+' commits/cell · '+zlabel(zone)+'</span>';
+}
+renderHeat('loc');
+document.querySelectorAll('#heatToggle button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#heatToggle button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); renderHeat(b.dataset.z);
+});
+
+// line churn per day (insertions up / deletions down, stacked)
+new Chart(document.getElementById('churnChart'),{
+  type:'bar',
+  data:{labels:EXTRA.days,datasets:[
+    {label:'Insertions',data:EXTRA.ins,backgroundColor:C.ins,borderWidth:0,stack:'s',barPercentage:1,categoryPercentage:1},
+    {label:'Deletions',data:EXTRA.dels,backgroundColor:C.del,borderWidth:0,stack:'s',barPercentage:1,categoryPercentage:1}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,
+    scales:{x:{stacked:true,ticks:{maxTicksLimit:14,maxRotation:0},grid:{display:false}},
+            y:{stacked:true,ticks:{callback:v=>Math.abs(v)>=1000?(v/1000)+'k':v}}},
+    plugins:{legend:{position:'top'},tooltip:{mode:'index',intersect:false,
+      callbacks:{label:c=>c.dataset.label+': '+fmt(Math.abs(c.raw))}}}}});
+
+// hour-of-day by repository (grouped, with zone + scale toggles)
+let hodRepoChart, hrZone='loc', hrScale='linear';
+function renderHodRepo(){
+  const src=EXTRA['hod_'+hrZone];
+  const ds=DATA.repos.map(r=>({label:r,
+    data:src[r].map(v=>(hrScale==='logarithmic'&&v===0)?null:v),
+    backgroundColor:REPOCOL[r],borderWidth:0}));
+  if(hodRepoChart) hodRepoChart.destroy();
+  hodRepoChart=new Chart(document.getElementById('hodRepoChart'),{
+    type:'bar',
+    data:{labels:H.hours.map(h=>String(h).padStart(2,'0')),datasets:ds},
+    options:{responsive:true,maintainAspectRatio:false,animation:false,
+      scales:{x:{grid:{display:false},title:{display:true,text:zlabel(hrZone)+' — hour'}},
+              y:{type:hrScale,min:hrScale==='logarithmic'?1:0,
+                 title:{display:true,text:'commits'+(hrScale==='logarithmic'?' (log)':'')}}},
+      plugins:{legend:{position:'top'},tooltip:{mode:'index',intersect:false}}}});
+}
+renderHodRepo();
+document.querySelectorAll('#hodRepoZone button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#hodRepoZone button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); hrZone=b.dataset.z; renderHodRepo();
+});
+document.querySelectorAll('#hodRepoScale button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#hodRepoScale button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); hrScale=b.dataset.s; renderHodRepo();
+});
+</script>
+</body>
+</html>

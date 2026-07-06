@@ -1,0 +1,19 @@
+{
+  "name": "claude-fractional-cto",
+  "owner": {
+    "name": "grandcamel",
+    "url": "https://github.com/grandcamel"
+  },
+  "metadata": {
+    "description": "Reusable engagement-analysis skills: startup recon, git forensics, velocity baseline.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "fractional-cto",
+      "source": "./",
+      "description": "Day-1 startup recon, canonical git forensics, and durable-delivery velocity baselines for consulting engagements. Deterministic, dependency-free tools driven by one engagement.toml.",
+      "category": "development"
+    }
+  ]
+}

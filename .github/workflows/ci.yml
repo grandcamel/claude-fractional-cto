@@ -1,0 +1,34 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: pip install pytest
+
+      - name: Run tests
+        run: python3 -m pytest -q
+
+      # Hygiene gate: this public repo must never contain engagement-internal
+      # identifiers (client names, internal project codenames, personal
+      # usernames). The grep pattern below necessarily CONTAINS those tokens,
+      # so this workflow file excludes itself via --exclude-dir=.github —
+      # otherwise the gate would always trip on its own pattern.
+      - name: Hygiene gate (no engagement-internal identifiers)
+        run: |
+          if grep -riE "jasonkrueger|myteamscalendar|demand-map-signal|economic-atlas|talent-scout|demandcompass|kleib|chihane" --exclude-dir=.git --exclude-dir=.github .; then
+            echo "hygiene violation: engagement-internal identifiers found (see matches above)"
+            exit 1
+          fi
+          echo "hygiene gate clean"

@@ -1,0 +1,43 @@
+# Reference subsystems for effort calibration — ENGAGEMENT CONTENT.
+#
+# Copy this file into your engagement analysis repo (e.g. next to
+# engagement.toml as references.toml), replace the synthetic entries with
+# real subsystems, and run:
+#
+#   calibrate_effort.py --config engagement.toml --references references.toml
+#
+# Pick 8-12 subsystems whose scope you understand well: cohesive, glob-able,
+# built in an identifiable stretch of weeks. Mark AT LEAST ONE holdout = true:
+# holdouts are excluded from the unit median and band fitting, then
+# blind-priced; the resulting error factor is published and drives the p90
+# widening rule. Never commit a filled-in references file to a public repo.
+
+[[reference]]
+name = "billing-core"
+repo = "acme-app"                       # must match a [[repos]] name in engagement.toml
+globs = ["src/billing/**"]              # fnmatch globs over tracked paths
+spec_side = true                        # optional: scoped from a written spec
+holdout = false
+known_weeks = 6.0                       # optional: actual calendar weeks, if known
+
+[[reference]]
+name = "notifications"
+repo = "acme-app"
+globs = ["src/notifications/**", "supabase/functions/notify-*/**"]
+spec_side = false
+holdout = false
+
+[[reference]]
+name = "admin-console"
+repo = "acme-app"
+globs = ["src/pages/admin/**", "src/components/admin/**"]
+spec_side = false
+holdout = false
+
+[[reference]]
+name = "worker-pipeline"
+repo = "acme-worker"
+globs = ["pipeline/**", "queues/**"]
+spec_side = true
+holdout = true                          # blind-priced; error factor published
+known_weeks = 4.0

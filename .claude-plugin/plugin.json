@@ -1,0 +1,13 @@
+{
+  "name": "fractional-cto",
+  "version": "0.1.0",
+  "description": "Engagement-analysis skills for fractional CTOs / technical cofounders: day-1 startup recon, git forensics with a canonical commit spine, and a durable-delivery velocity baseline. Config-driven, deterministic, stdlib-only tools.",
+  "author": {
+    "name": "grandcamel",
+    "url": "https://github.com/grandcamel"
+  },
+  "homepage": "https://github.com/grandcamel/claude-fractional-cto",
+  "repository": "https://github.com/grandcamel/claude-fractional-cto",
+  "license": "MIT",
+  "keywords": ["consulting", "due-diligence", "git-forensics", "velocity", "code-audit", "fractional-cto"]
+}
