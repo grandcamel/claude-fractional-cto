@@ -5,8 +5,8 @@
     "url": "https://github.com/grandcamel"
   },
   "metadata": {
-    "description": "Reusable engagement-analysis skills: startup recon, git forensics, velocity baseline.",
-    "version": "0.1.0"
+    "description": "Reusable engagement-analysis skills: startup recon, git forensics, velocity baseline, orchestration templates, plan review.",
+    "version": "0.2.0"
   },
   "plugins": [
     {

@@ -69,6 +69,8 @@ commit the analysis repo after each verified workstream.
 | `startup-recon` | Day-1 `gh` recon ladder + offline maturity probe battery → recon brief, maturity scorecard, founder questions |
 | `git-forensics` | Canonical commit spine + reconciliation discipline; activity dashboard, evolution fan-out manifests, feature-catalog rubric |
 | `velocity-baseline` | Durable Delivery Rate / churn-waste from blame-at-HEAD survival, effort calibration with holdout widening, DDR dashboard with mandatory honesty caveats |
+| `engagement-orchestration` | Handoff-package templates (HANDOFF, file-contract, schemas, RUN-LOG, workflow skeleton) for gated multi-session pipelines, with scaffold + lint tools |
+| `plan-adversarial-review` | Three-round second-session plan review: premise verification against disk, design-gap catalog, fix-propagation checks, reconciled sign-off |
 
 ## engagement.toml
 
